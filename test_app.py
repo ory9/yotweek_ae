@@ -9,8 +9,8 @@ import requests
 from PIL import Image
 
 import app
-from art import IMAGE_SIZE
-from content import TOPICS, card_png, check_ollama, classify, format_card_headline
+from art import CARD_SIZE, LESSONS, MOTIFS, THUMB_SIZE, motif_for
+from content import TOPICS, card_png, classify
 from guides import GUIDES
 
 
@@ -36,51 +36,29 @@ class YotweekTest(unittest.TestCase):
             self.assertEqual(requests.get(self.url + path).status_code, 200, path)
         home = requests.get(self.url + "/").text
         self.assertIn('class="site-nav"', home)
-        self.assertIn('class="hero-visual"', home)
+        self.assertIn('id="live"', home)
+        for name in ("site.css", "live.js", "display.woff2", "body.woff2"):
+            self.assertEqual(requests.get(f"{self.url}/{name}").status_code, 200, name)
         self.assertIn("Search tips, news, or a topic", home)
         self.assertEqual(requests.get(self.url + "/item/99999").status_code, 404)
         self.assertNotIn("<script>", requests.get(self.url + "/?q=<script>").text)
         self.assertTrue(all(g[1] in TOPICS for g in GUIDES))
 
-    def test_artwork_for_every_topic(self):
-        for topic in TOPICS:
-            with self.subTest(topic=topic):
-                response = requests.get(f"{self.url}/art/{topic}.png")
-                self.assertEqual(response.status_code, 200)
+    def test_artwork_is_small_and_matches_content(self):
+        for name in (*MOTIFS, *TOPICS):
+            with self.subTest(name=name):
+                response = requests.get(f"{self.url}/art/{name}.png")
                 self.assertEqual(response.headers["Content-Type"], "image/png")
-                self.assertEqual(Image.open(BytesIO(response.content)).size, IMAGE_SIZE)
-                self.assertLess(len(response.content), 8_000)
+                self.assertEqual(Image.open(BytesIO(response.content)).size, THUMB_SIZE)
+                self.assertLess(len(response.content), 6_000)
+        self.assertEqual(set(LESSONS), {g[0] for g in GUIDES})
+        news = {"url": "https://x", "title": "New robot hand", "headline": "", "topic": "innovation"}
+        self.assertEqual(motif_for(news), "robot")
 
-    def test_card_image_size_and_ollama_headline_formatting(self):
+    def test_card_image_size(self):
         image_bytes = card_png("A short headline", "chatbots")
-        self.assertEqual(Image.open(BytesIO(image_bytes)).size, IMAGE_SIZE)
-        self.assertLess(len(image_bytes), 20_000)
-
-        format_card_headline.cache_clear()
-        self.addCleanup(format_card_headline.cache_clear)
-        response = Mock()
-        response.json.return_value = {"response": json.dumps({"headline": "A shorter card title"})}
-        with patch.dict(os.environ, {"OLLAMA_URL": "http://ollama.test", "OLLAMA_MODEL": "format-model"}):
-            with patch("content.requests.post", return_value=response) as post:
-                self.assertEqual(format_card_headline("A longer headline to shorten"), "A shorter card title")
-        self.assertEqual(post.call_args.kwargs["json"]["model"], "format-model")
-        self.assertEqual(post.call_args.kwargs["timeout"], (5, 20))
-
-    def test_card_text_falls_back_when_ollama_is_unavailable(self):
-        headline = "Keep this title if the model is unavailable"
-        format_card_headline.cache_clear()
-        self.addCleanup(format_card_headline.cache_clear)
-        with patch.dict(os.environ, {"OLLAMA_URL": "http://ollama.test", "OLLAMA_MODEL": "format-model"}):
-            with patch("content.requests.post", side_effect=requests.ConnectionError("offline")):
-                self.assertEqual(format_card_headline(headline), headline)
-
-    def test_ollama_check_uses_configured_model(self):
-        response = Mock()
-        response.json.return_value = {"models": [{"name": "format-model"}]}
-        with patch.dict(os.environ, {"OLLAMA_URL": "http://ollama.test", "OLLAMA_MODEL": "format-model"}):
-            with patch("content.requests.get", return_value=response) as get:
-                self.assertTrue(check_ollama())
-        self.assertEqual(get.call_args.args[0], "http://ollama.test/api/tags")
+        self.assertEqual(Image.open(BytesIO(image_bytes)).size, CARD_SIZE)
+        self.assertLess(len(image_bytes), 40_000)
 
     def test_research_feed_skips_unrelated_items(self):
         self.assertEqual(classify({
@@ -100,7 +78,7 @@ class YotweekTest(unittest.TestCase):
         self.db.commit()
         response = requests.get(f"{self.url}/item/{row['id']}")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("<b>Try this</b>", response.text)
+        self.assertIn('<p class="try">Try this</p>', response.text)
 
     def test_feed_is_newest_first_and_recent(self):
         now = datetime(2026, 12, 29, tzinfo=timezone.utc)
@@ -147,6 +125,29 @@ class YotweekTest(unittest.TestCase):
         self.assertEqual(get.call_count, len(sources))
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM health").fetchone()[0], len(sources))
         self.assertTrue(self.db.execute("SELECT 1 FROM items WHERE url LIKE 'https://example.test/%'").fetchone())
+
+    def test_home_shows_news_and_refreshes(self):
+        now = datetime.now(timezone.utc).isoformat()
+        self.db.execute("INSERT INTO items (url, title, source, category, added, published, topic, headline, simple) "
+                        "VALUES ('https://x/1', 't', 'Example', 'research', ?, ?, 'agents', 'Fresh agent news', 's')",
+                        (now, now))
+        self.db.commit()
+        home = requests.get(self.url + "/").text
+        self.assertIn("Fresh agent news", home)
+        self.assertIn('src="/live.js"', home)
+
+    def test_post_now_sends_outside_the_timetable(self):
+        sent = []
+        with patch.dict(os.environ, {"SITE_URL": self.url, "WHATSAPP": "on", "FACEBOOK": "off"}), \
+                patch.object(app, "send_whatsapp", lambda text, png: sent.append(text)):
+            app.publish(self.db, datetime.now(app.UAE).replace(hour=3), force=True)
+        self.assertEqual([text.split("\n")[0] for text in sent], [GUIDES[0][2]])
+
+    def test_channel_problems_name_missing_settings(self):
+        with patch.dict(os.environ, {"SITE_URL": "", "FACEBOOK": "on", "MY_FB_PAGE_ID": "", "WHATSAPP": "off"}):
+            problems = app.channel_problems()
+        self.assertIn("MY_FB_PAGE_ID", problems["facebook"])
+        self.assertIn("switched off", problems["whatsapp"])
 
     def test_one_lesson_per_morning_slot_for_both_channels(self):
         sent = {"whatsapp": [], "facebook": []}

@@ -22,5 +22,29 @@
     "url": "https://news.mit.edu/rss/topic/artificial-intelligence2",
     "category": "research",
     "sector": "research"
+  },
+  {
+    "name": "TechCrunch AI",
+    "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+    "category": "research",
+    "sector": "private"
+  },
+  {
+    "name": "The Verge AI",
+    "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+    "category": "research",
+    "sector": "private"
+  },
+  {
+    "name": "Abu Dhabi Media Office: Technology",
+    "url": "https://www.mediaoffice.abudhabi/en/technology/rss/",
+    "category": "uae",
+    "sector": "government"
+  },
+  {
+    "name": "Abu Dhabi Media Office: Education",
+    "url": "https://www.mediaoffice.abudhabi/en/education/rss/",
+    "category": "uae",
+    "sector": "government"
   }
 ]

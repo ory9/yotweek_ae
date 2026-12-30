@@ -8,7 +8,8 @@ from pathlib import Path
 
 import requests
 
-from content import card_png, check_ollama, explain
+from art import motif_for
+from content import card_png, explain, label_for
 from guides import GUIDES
 from web import Site
 from errors import Fatal, PostFailed, PostUncertain
@@ -27,7 +28,9 @@ def env(name, default=""):
 
 
 def database():
-    db = sqlite3.connect(env("STATE_DB", str(ROOT / "yotweek.db")), timeout=30)
+    path = Path(env("STATE_DB", str(ROOT / "yotweek.db")))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path, timeout=30)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA journal_mode=WAL")
     db.execute("""CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, url TEXT UNIQUE, title TEXT,
@@ -170,14 +173,61 @@ def send_facebook(text, png):
         text, png, "image/png")
 
 
-def publish(db, now):
-    """One item per destination per slot, only after its page is live on the site."""
+def channel_problems():
+    """What stops each destination from posting. An empty string means it is ready."""
+    needs = {"whatsapp": ("WHATSAPP", "MY_WAHA_BASE_URL", "MY_CHANNEL_ID", "WAHA_API_KEY"),
+             "facebook": ("FACEBOOK", "MY_FB_PAGE_ID", "MY_FB_PAGE_TOKEN")}
+    problems = {}
+    for channel, (switch, *keys) in needs.items():
+        missing = [key for key in ("SITE_URL", *keys) if not env(key)]
+        if env(switch, "off").lower() != "on":
+            problems[channel] = f"switched off (set {switch}=on)"
+        else:
+            problems[channel] = f"missing {', '.join(missing)}" if missing else ""
+    return problems
+
+
+def check():
+    """Test the channel and Page settings without posting anything. True if everything is ready."""
+    ready = True
+    site = env("SITE_URL").rstrip("/")
+    for channel, problem in channel_problems().items():
+        try:
+            if problem:
+                raise Fatal(problem)
+            if not requests.get(f"{site}/healthz", timeout=20).ok:
+                raise Fatal(f"SITE_URL is not serving this site: {site}")
+            if channel == "facebook":
+                page = FacebookPage(env("MY_FB_PAGE_ID"), env("MY_FB_PAGE_TOKEN"), env("FB_GRAPH_VERSION", "v27.0"))
+                print(f"facebook: ready, Page '{page.check()}'")
+                continue
+            if not env("MY_CHANNEL_ID").endswith("@newsletter"):
+                raise Fatal("MY_CHANNEL_ID must end with @newsletter")
+            session = env("WAHA_SESSION", "default")
+            r = requests.get(f"{env('MY_WAHA_BASE_URL').rstrip('/')}/api/sessions/{session}", timeout=20,
+                             headers={"X-Api-Key": env("WAHA_API_KEY")})
+            r.raise_for_status()
+            status = r.json().get("status")
+            if status != "WORKING":
+                raise Fatal(f"WAHA session '{session}' is {status}, not WORKING")
+            print("whatsapp: ready, WAHA session is working")
+        except (Fatal, PostFailed, PostUncertain, requests.RequestException, ValueError) as exc:
+            ready = False
+            print(f"{channel}: not ready: {exc}")
+    return ready
+
+
+def publish(db, now, force=False):
+    """One item per destination per slot, only after its page is live on the site.
+
+    force posts the next item straight away, outside the timetable."""
     now = now.astimezone(UAE)
-    if now.hour not in SLOTS:
+    if now.hour not in SLOTS and not force:
         return
-    site, slot = env("SITE_URL").rstrip("/"), now.strftime("%Y-%m-%d %H")
+    site, slot = env("SITE_URL").rstrip("/"), now.strftime("%Y-%m-%d %H:%M" if force else "%Y-%m-%d %H")
     uae_first = now.hour == UAE_SLOT
-    hold = (now - timedelta(minutes=int(env("HOLD_MINUTES", "60")))).astimezone(timezone.utc).isoformat()
+    wait = 0 if force else int(env("HOLD_MINUTES", "60"))
+    hold = (now - timedelta(minutes=wait)).astimezone(timezone.utc).isoformat()
     fresh = (now - timedelta(days=7)).astimezone(timezone.utc).isoformat()
     for channel, switch, send in (("whatsapp", "WHATSAPP", send_whatsapp), ("facebook", "FACEBOOK", send_facebook)):
         if env(switch, "off").lower() != "on" or not site or (channel in paused and now < paused[channel]):
@@ -193,6 +243,9 @@ def publish(db, now):
                          "ORDER BY (topic = 'uae') != ?, "
                          f"(SELECT COALESCE(MAX({channel}), '') FROM items o WHERE o.topic = items.topic), "
                          "COALESCE(NULLIF(published, ''), added) DESC LIMIT 1", (hold, fresh, uae_first)).fetchone()
+        if not row and force:  # no news waiting: send the next lesson
+            row = db.execute(f"SELECT * FROM items WHERE {channel} = '' AND NOT hidden AND category = 'guide' "
+                             "ORDER BY id LIMIT 1").fetchone()
         if not row:
             continue
         link = f"{site}/item/{row['id']}"
@@ -210,7 +263,8 @@ def publish(db, now):
             why = f"\n\n💡 {row['why']}" if row["why"] else ""
             if row["category"] == "guide":
                 why = "\n\n✅ " + row["body"].split("\n")[0]
-            send(f"{row['headline']}\n\n{row['simple']}{why}\n\n{link}", card_png(row["headline"], row["topic"]))
+            send(f"{row['headline']}\n\n{row['simple']}{why}\n\n{link}", card_png(row["headline"], row["topic"], motif_for(row),
+                                                                label_for(row["topic"], row["category"])))
             log.info("Posted to %s: %s", channel, row["title"])
         except PostUncertain as exc:
             log.warning("%s delivery unknown, will not resend: %s", channel, exc)
@@ -245,16 +299,25 @@ def main():
             if "=" in line and not line.startswith("#"):
                 key, value = line.split("=", 1)
                 os.environ.setdefault(key.strip(), value.strip())
-    check_ollama()
     if sys.argv[1:2] == ["--hide"]:
         db = database()
         db.execute("UPDATE items SET hidden = 1 WHERE id = ?", (sys.argv[2],))
         db.commit()
         return
+    if sys.argv[1:2] == ["--check"]:
+        sys.exit(0 if check() else 1)
     db = database()
     seed_guides(db)
+    if sys.argv[1:2] == ["--post-now"]:
+        publish(db, datetime.now(UAE), force=True)
+        db.close()
+        return
     db.close()
     Site.base = env("SITE_URL").rstrip("/")
+    Site.follow = tuple((label, env(key)) for label, key in (("Follow on WhatsApp", "WHATSAPP_CHANNEL_URL"),
+                        ("Follow on Facebook", "FACEBOOK_PAGE_URL")) if env(key).startswith("https://"))
+    for channel, problem in channel_problems().items():
+        log.info("Posting to %s: %s", channel, problem or "on")
     threading.Thread(target=worker, daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", int(env("PORT", "8080"))), Site).serve_forever()
 
