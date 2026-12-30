@@ -1,0 +1,233 @@
+[
+ {
+  "area": "jobs",
+  "slug": "cv-bullets",
+  "title": "Sharpen your CV lines",
+  "tip": "Give AI your rough notes and the job advert.",
+  "why": "Fast, clearer wording matched to the role.",
+  "watch": "It may invent numbers or skills. Keep only what is true.",
+  "prompt": "Rewrite these CV points for this job. Use only my facts: [notes] [advert]",
+  "source": "OpenAI Academy",
+  "url": "https://academy.openai.com/ja/public/clubs/higher-education-05x4z/blogs/how-to-use-chatgpt-to-land-your-dream-job-2026-04-22"
+ },
+ {
+  "area": "students",
+  "slug": "quiz-me",
+  "title": "Let AI quiz you",
+  "tip": "Ask for one question at a time, then an explanation of mistakes.",
+  "why": "You practise recall instead of only rereading.",
+  "watch": "AI can mark wrongly. Check your course notes.",
+  "prompt": "Quiz me on [topic], one question at a time. Explain simply when I am wrong.",
+  "source": "OpenAI Academy",
+  "url": "https://academy.openai.com/ja/public/clubs/higher-education-05x4z/blogs/how-to-use-chatgpt-to-land-your-dream-job-2026-04-22"
+ },
+ {
+  "area": "safety",
+  "slug": "voice-clone",
+  "title": "A familiar voice can be fake",
+  "tip": "Hang up and call the person on a number you already have.",
+  "why": "One call can stop you losing money.",
+  "watch": "Video can be faked too. Do not pay in a hurry.",
+  "prompt": "Family rule: any urgent money request gets a call back first.",
+  "source": "US Federal Trade Commission",
+  "url": "https://www.consumer.ftc.gov/consumer-alerts/2026/11/grandpa-i-need-your-help-how-spot-and-avoid-grandkid-scams"
+ },
+ {
+  "area": "daily",
+  "slug": "be-specific",
+  "title": "Say exactly what you need",
+  "tip": "Name the reader, the purpose and the length.",
+  "why": "Fewer retries and a more useful answer.",
+  "watch": "Leave out passwords, ID numbers and private details.",
+  "prompt": "Write a [length] message to [person] to [goal]. Keep it polite.",
+  "source": "OpenAI Help Center",
+  "url": "https://help.openai.com/en/articles/10032626-prompt-engineering-best-practices-for-chatgpt"
+ },
+ {
+  "area": "jobs",
+  "slug": "mock-interview",
+  "title": "Practise your interview",
+  "tip": "Let AI ask questions and follow-ups, then give feedback.",
+  "why": "Private practice at any time.",
+  "watch": "It cannot know how a real employer will judge you.",
+  "prompt": "Interview me for [job], one question at a time. Then tell me what to improve.",
+  "source": "OpenAI Academy",
+  "url": "https://academy.openai.com/ja/public/clubs/higher-education-05x4z/blogs/how-to-use-chatgpt-to-land-your-dream-job-2026-04-22"
+ },
+ {
+  "area": "daily",
+  "slug": "set-tone",
+  "title": "Change the tone",
+  "tip": "Ask for formal, friendly or simple wording.",
+  "why": "Turns a rough draft into a message you can send.",
+  "watch": "Read it before sending. The meaning can shift.",
+  "prompt": "Make this polite and simple, keeping the meaning: [draft]",
+  "source": "OpenAI Help Center",
+  "url": "https://help.openai.com/en/articles/10032626-prompt-engineering-best-practices-for-chatgpt"
+ },
+ {
+  "area": "students",
+  "slug": "explain-simply",
+  "title": "Make a hard topic simple",
+  "tip": "Ask for plain words and an example, then ask follow-ups.",
+  "why": "Helps you start when a textbook feels too dense.",
+  "watch": "A simple answer can leave out important detail.",
+  "prompt": "Explain [topic] in plain words with one everyday example.",
+  "source": "OpenAI Help Center",
+  "url": "https://help.openai.com/en/articles/10032626-prompt-engineering-best-practices-for-chatgpt"
+ },
+ {
+  "area": "safety",
+  "slug": "check-story",
+  "title": "Check the story with someone",
+  "tip": "Before paying, call another relative or friend.",
+  "why": "A second person is calmer and may spot the lie.",
+  "watch": "Scammers push secrecy and speed. Treat both as warnings.",
+  "prompt": "Ask a relative: can you help me check this before I pay?",
+  "source": "US Federal Trade Commission",
+  "url": "https://www.consumer.ftc.gov/consumer-alerts/2026/11/grandpa-i-need-your-help-how-spot-and-avoid-grandkid-scams"
+ },
+ {
+  "area": "daily",
+  "slug": "refine",
+  "title": "Improve the first answer",
+  "tip": "Say what is wrong and ask again with more detail.",
+  "why": "You get closer without starting over.",
+  "watch": "A confident second answer can still be wrong.",
+  "prompt": "Shorter, and for a beginner. Keep only the three main steps.",
+  "source": "OpenAI Help Center",
+  "url": "https://help.openai.com/en/articles/10032626-prompt-engineering-best-practices-for-chatgpt"
+ },
+ {
+  "area": "cyber",
+  "slug": "passkeys",
+  "title": "Use passkeys where you can",
+  "tip": "Sign in with your phone or computer unlock instead of a password.",
+  "why": "Fake websites cannot steal a passkey the way they steal passwords.",
+  "watch": "Not every service offers them yet.",
+  "prompt": "Open your main account's security settings and add a passkey.",
+  "source": "UK National Cyber Security Centre",
+  "url": "https://ncsc.gov.uk/information/passkeys-what-you-need-to-know"
+ },
+ {
+  "area": "cyber",
+  "slug": "email-lock",
+  "title": "Lock your email first",
+  "tip": "Give email its own strong password and turn on 2-step verification.",
+  "why": "Your email can reset many of your other accounts.",
+  "watch": "Never share a sign-in code with anyone.",
+  "prompt": "Turn on 2-step verification for your email today.",
+  "source": "UK National Cyber Security Centre",
+  "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/use-a-strong-and-separate-password-for-email"
+ },
+ {
+  "area": "cyber",
+  "slug": "phishing",
+  "title": "Pause before you click",
+  "tip": "Treat urgent messages with links as suspicious.",
+  "why": "Many break-ins start with a fake email or message.",
+  "watch": "A familiar logo proves nothing.",
+  "prompt": "Open the official app or website yourself instead of the link.",
+  "source": "UAE Cyber Security Council, via WAM",
+  "url": "https://www.wam.ae/en/article/bzkavgz-uae-cyber-security-council-75-cyberattacks-start"
+ },
+ {
+  "area": "skills",
+  "slug": "auto-updates",
+  "title": "Turn on automatic updates",
+  "tip": "Let your phone, apps and browser update themselves.",
+  "why": "Updates fix security flaws.",
+  "watch": "Very old devices may stop receiving them.",
+  "prompt": "Check the update setting on your phone and laptop.",
+  "source": "Cyber Security Agency of Singapore",
+  "url": "https://scamshield.gov.sg/files/CSA%20Cyber%20Tips/CSA_Cyber_Tips__3_.pdf"
+ },
+ {
+  "area": "skills",
+  "slug": "backups",
+  "title": "Keep a backup",
+  "tip": "Copy important files to a cloud service or an external drive.",
+  "why": "You can recover them after loss or damage.",
+  "watch": "A backup you never test may not work.",
+  "prompt": "Back up today, then open one file from the copy.",
+  "source": "Australian Cyber Security Centre",
+  "url": "https://cyber.gov.au/protect-yourself/resources-protect-yourself/personal-cybersecurity-guides/personal-cybersecurity-first-steps"
+ },
+ {
+  "area": "skills",
+  "slug": "find-device",
+  "title": "Prepare for a lost phone",
+  "tip": "Turn on 'find my device' and encryption.",
+  "why": "It helps protect your data if the device goes missing.",
+  "watch": "Set it up before you need it.",
+  "prompt": "Search your settings for 'find my device'.",
+  "source": "Australian Cyber Security Centre",
+  "url": "https://www.cyber.gov.au/publication/personal-cyber-security-handbook/secure-your-devices"
+ },
+ {
+  "area": "aware",
+  "slug": "verify-share",
+  "title": "Check before you share",
+  "tip": "Look for the same news from an official source.",
+  "why": "You avoid spreading rumours and fakes.",
+  "watch": "AI can make realistic text, images and video.",
+  "prompt": "Ask: who said this first, and can I confirm it?",
+  "source": "UAE Cyber Security Council chairman, via WAM",
+  "url": "https://www.wam.ae/en/article/3cmlhgub-uae-cybersecurity-chief-urges-vigilance-against"
+ },
+ {
+  "area": "cyber",
+  "slug": "unique-passwords",
+  "title": "One password per account",
+  "tip": "Never reuse a password. Let a password manager remember them.",
+  "why": "One leak will not open your other accounts.",
+  "watch": "Protect the manager with a strong password and a second check.",
+  "prompt": "Change any password you use twice, starting with banking.",
+  "source": "EU Agency for Cybersecurity (ENISA)",
+  "url": "https://www.enisa.europa.eu/news/enisa-news/tips-for-secure-user-authentication"
+ },
+ {
+  "area": "cyber",
+  "slug": "public-wifi",
+  "title": "Be careful on public Wi-Fi",
+  "tip": "Use mobile data for banking and other private tasks.",
+  "why": "Fake hotspots can intercept what you send.",
+  "watch": "Do not leave devices unlocked in public.",
+  "prompt": "Switch to mobile data before opening your bank app.",
+  "source": "EU Agency for Cybersecurity (ENISA)",
+  "url": "https://www.enisa.europa.eu/news/enisa-news/tips-for-secure-user-authentication"
+ },
+ {
+  "area": "safety",
+  "slug": "otp",
+  "title": "Never share a one-time code",
+  "tip": "Keep OTPs and PINs to yourself, whoever asks.",
+  "why": "A code can give a stranger your account.",
+  "watch": "Callers may claim your bank account is in danger.",
+  "prompt": "End the call and ring your bank on its official number.",
+  "source": "SAnews, South African Government",
+  "url": "https://www.sanews.gov.za/node/77497"
+ },
+ {
+  "area": "safety",
+  "slug": "sim-swap",
+  "title": "Watch for a SIM swap",
+  "tip": "If your phone loses service unexpectedly, contact your provider at once.",
+  "why": "Thieves who take your number can receive your codes.",
+  "watch": "A weak signal is more common, but check if it is unusual.",
+  "prompt": "Ask your mobile provider what SIM-swap protection it offers.",
+  "source": "ICASA, South Africa's communications regulator",
+  "url": "https://www.icasa.org.za/uploads/files/The-Focus-Volume-5_Issue-3.pdf"
+ },
+ {
+  "area": "cyber",
+  "slug": "second-check",
+  "title": "Add a second login check",
+  "tip": "Turn it on for banking, social and shopping accounts.",
+  "why": "A stolen password alone is not enough.",
+  "watch": "Save the recovery codes somewhere safe.",
+  "prompt": "Open security settings and switch on two-step verification.",
+  "source": "CERT.br, Brazil (in Spanish)",
+  "url": "https://cartilla.cert.br/fasciculos/autenticacion/fasciculo-autenticacion-es.pdf"
+ }
+]
